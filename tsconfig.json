@@ -1,7 +1,7 @@
 {
   "extends": "./.wxt/tsconfig.json",
   "compilerOptions": {
-    "target": "es2022",
+    "target": "es2024",
     "jsx": "react-jsx",
     "moduleDetection": "force",
     "resolveJsonModule": true,

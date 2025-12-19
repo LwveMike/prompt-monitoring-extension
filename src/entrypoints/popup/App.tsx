@@ -1,7 +1,7 @@
 function App() {
   return (
     <>
-      Hello World
+      This is the popup view of the extension
     </>
   )
 }

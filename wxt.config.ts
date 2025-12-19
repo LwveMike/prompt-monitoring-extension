@@ -3,4 +3,12 @@ import { defineConfig } from 'wxt'
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   srcDir: 'src',
+  manifest: {
+    web_accessible_resources: [
+      {
+        resources: ['injected-main-world.js'],
+        matches: ['https://chatgpt.com/*'],
+      },
+    ],
+  },
 })

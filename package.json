@@ -10,7 +10,7 @@
   "packageManager": "pnpm@10.0.0",
   "description": "manifest.json description",
   "scripts": {
-    "dev": "wxt",
+    "dev": "wxt -b firefox",
     "dev:firefox": "wxt -b firefox",
     "build": "npm-run-all -p build:chrome build:firefox",
     "build:firefox": "wxt build -b firefox",
@@ -24,6 +24,8 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
+    "@webext-pegasus/transport": "^0.3.6",
+    "consola": "^3.4.2",
     "react": "^19.2.3",
     "react-dom": "^19.2.3"
   },
