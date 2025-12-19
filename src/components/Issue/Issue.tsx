@@ -2,6 +2,7 @@ import type { Change } from '@/store/features/types'
 import { EyeOpenIcon, LapTimerIcon, MagicWandIcon } from '@radix-ui/react-icons'
 import { Button, Card, Text } from '@radix-ui/themes'
 import { Flex } from '@radix-ui/themes/dist/cjs/index.js'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
 
 // TODO: make filenames to be CamelCase
 

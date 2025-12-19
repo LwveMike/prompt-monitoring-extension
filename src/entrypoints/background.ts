@@ -1,3 +1,4 @@
+import { browser, defineBackground } from '#imports'
 import { initPegasusTransport } from '@webext-pegasus/transport/background'
 import consola from 'consola'
 

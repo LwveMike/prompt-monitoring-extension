@@ -1,5 +1,6 @@
 import type { MessageBusMessages, RemoveListenerCallback } from '@/common/types'
 import type { Issue } from '@/store/features/types'
+import type { ChatGPTUserTextMessage } from '@/utils/transformations'
 import { definePegasusMessageBus } from '@webext-pegasus/transport'
 import consola from 'consola'
 import { REDACTED_TOKEN } from '@/utils/constants'

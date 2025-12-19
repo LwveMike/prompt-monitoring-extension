@@ -1,6 +1,9 @@
+import { defineUnlistedScript } from '#imports'
 import { initPegasusTransport } from '@webext-pegasus/transport/window'
 import consola from 'consola'
 import { MainMessagingService } from '@/services/MainMessaginService'
+import { EXTENSION_NAMESPACE } from '@/utils/constants'
+import { extractTextMessagesMetadata, mapEmailsOccurencesToPartsIndices, parseBody, shouldReadBody } from '@/utils/transformations'
 
 export default defineUnlistedScript({
   main: () => {

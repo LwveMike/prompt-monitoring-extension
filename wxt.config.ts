@@ -3,6 +3,7 @@ import { defineConfig } from 'wxt'
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   srcDir: 'src',
+  imports: false,
   manifest: {
     permissions: ['storage'],
     web_accessible_resources: [

@@ -1,4 +1,6 @@
+import type { StorageItemKey } from '#imports'
 import type { TransformFn } from '@/common/types'
+import { storage } from '#imports'
 import consola from 'consola'
 
 export class StorageService<TType> {

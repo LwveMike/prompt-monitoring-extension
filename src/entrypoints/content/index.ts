@@ -1,7 +1,10 @@
+import { defineContentScript, injectScript } from '#imports'
 import { initPegasusTransport } from '@webext-pegasus/transport/content-script'
 import { UiMessagingService } from '@/services/UiMessagingService'
 import { hydrateStore, store } from '@/store'
 import { issuesSlice } from '@/store/features/issues'
+import { EXTENSION_NAMESPACE } from '@/utils/constants'
+import { injectScriptCrossBrowser } from '@/utils/inject-script'
 import { mount } from './main'
 
 export default defineContentScript({

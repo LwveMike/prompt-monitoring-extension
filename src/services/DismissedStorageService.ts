@@ -1,4 +1,5 @@
 import type { DismissedIssue } from '@/store/features/types'
+import { isObject } from '@/utils/isObject'
 import { StorageService } from './StorageService'
 
 export const dismissedStorageService = new StorageService<DismissedIssue[]>(

@@ -1,5 +1,6 @@
 import type { PublicPath } from 'wxt/browser'
 import consola from 'consola'
+import { browser } from 'wxt/browser'
 
 /**
  * This is needed because, the injectScript from WXT doesn't workf for firefox, because firefox has sctricter CSP rules
