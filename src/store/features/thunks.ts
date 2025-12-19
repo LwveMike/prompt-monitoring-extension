@@ -1,0 +1,76 @@
+import type { RootState } from '..'
+import type { AnonymizationChange } from './types'
+import { createAsyncThunk } from '@reduxjs/toolkit'
+import { uiMessagingService } from '@/services/UiMessagingService'
+import { issuesSlice } from './issues'
+import { selectActiveIssues } from './selectors'
+
+export const fetchResolve = createAsyncThunk<void, void, { state: RootState }>(
+  'issues/fetchResolve',
+  async () => {
+    await uiMessagingService.sendFetchResolve()
+  },
+)
+
+export const applyChanges = createAsyncThunk<void, void, { state: RootState }>(
+  'issues/applyChanges',
+  async (_, api) => {
+    const state = api.getState()
+    const changes = state.issues.changes
+    const grouped = Object.groupBy(changes, ({ action }) => action)
+
+    const now = Date.now()
+    const newValues = changes.map(({ value, action }) => ({ value, action, loggedAt: now }))
+    api.dispatch(issuesSlice.actions.appendHistory(newValues))
+
+    const dismissalChanges = (grouped.dismiss ?? [])
+    if (dismissalChanges.length > 0) {
+      const expiresAt = Date.now() + DISMISSAL_TIME
+
+      const newValue = [
+        ...state.issues.dismissedIssues,
+        ...dismissalChanges.map(({ value }) => ({ value, expiresAt })),
+      ]
+
+      api.dispatch(issuesSlice.actions.setDismissedIssues(newValue))
+    }
+
+    const anonymizationChanges = (grouped.anonymize ?? []) as AnonymizationChange[]
+
+    if (anonymizationChanges.length > 0) {
+      await uiMessagingService.sendFetchAnonymize(anonymizationChanges)
+
+      return
+    }
+
+    api.dispatch(fetchResolve())
+  },
+)
+
+export const anonymizeAll = createAsyncThunk<void, void, { state: RootState }>(
+  'issues/anonymizeAll',
+  async (_, api) => {
+    const activeIssues = selectActiveIssues(api.getState())
+
+    for (const { value } of activeIssues) {
+      api.dispatch(issuesSlice.actions.addChange({
+        value,
+        action: 'anonymize',
+      }))
+    }
+  },
+)
+
+export const keepAll = createAsyncThunk<void, void, { state: RootState }>(
+  'issues/keepAll',
+  async (_, api) => {
+    const activeIssues = selectActiveIssues(api.getState())
+
+    for (const { value } of activeIssues) {
+      api.dispatch(issuesSlice.actions.addChange({
+        value,
+        action: 'keep',
+      }))
+    }
+  },
+)

@@ -1,32 +1,29 @@
-import type { MessageBusMessages } from '@/common/types'
-import { definePegasusMessageBus } from '@webext-pegasus/transport'
-import { initPegasusTransport } from '@webext-pegasus/transport/content-script'
-import consola from 'consola/browser'
+import { uiMessagingService } from '@/services/UiMessagingService'
+import { hydrateStore, store } from '@/store'
+import { issuesSlice } from '@/store/features/issues'
 import { injectScriptCrossBrowser } from '@/utils/inject-script'
+import { mount } from './main'
 
 export default defineContentScript({
   matches: ['https://chatgpt.com/*'],
   runAt: 'document_idle',
   world: 'ISOLATED',
-  async main() {
-    initPegasusTransport({ allowWindowMessagingForNamespace: EXTENSION_NAMESPACE })
+  cssInjectionMode: 'ui',
+  async main(ctx) {
+    await hydrateStore()
 
-    const logger = consola.withTag('CONTENT_SCRIPT')
+    await mount(ctx)
 
     injectScriptCrossBrowser(document, '/injected-main-world.js')
 
-    const bus = definePegasusMessageBus<MessageBusMessages>()
-
-    bus.onMessage('ui.modal.open', async ({ data }) => {
-      logger.info('OPEN MODAL')
-      logger.info('PAYLOAD', data)
-
-      const removeUiModalCloseListener = bus.onMessage('ui.modal.close', () => {
-        removeUiModalCloseListener()
-        logger.info('CLOSE MODAL')
-      })
-
-      await bus.sendMessage('fetch.resolved', undefined, 'window')
+    uiMessagingService.registerIssuesSet({
+      onSetIssues: (issues) => {
+        store.dispatch(issuesSlice.actions.set(issues))
+      },
     })
+
+    return () => {
+      uiMessagingService.cleanup()
+    }
   },
 })

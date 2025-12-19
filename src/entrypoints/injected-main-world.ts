@@ -1,58 +1,80 @@
-import type { MessageBusMessages } from '@/common/types'
-import { definePegasusMessageBus } from '@webext-pegasus/transport'
-import { initPegasusTransport } from '@webext-pegasus/transport/window'
 import consola from 'consola'
-import { EXTENSION_NAMESPACE } from '@/utils/constants'
+import { MainMessagingService } from '@/services/MainMessaginService'
 
 export default defineUnlistedScript(() => {
-  initPegasusTransport({ namespace: EXTENSION_NAMESPACE })
-  consola.log('Hello from the main world')
+  const mainWorldMessager = new MainMessagingService()
 
-  const bus = definePegasusMessageBus<MessageBusMessages>()
+  const logger = consola.withTag('TrappedFetch')
+  logger.level = 5
 
   const proxiedFetch = new Proxy(fetch, {
     async apply(target, thisArg, argumentsList: Parameters<typeof fetch>) {
-      consola.debug('Called fetch')
+      logger.debug('Called fetch')
 
       const request = new Request(...argumentsList)
-      const method = request.method.toLocaleLowerCase()
-      const url = new URL(request.url)
 
-      if (method !== 'post') {
+      if (!shouldReadBody(request)) {
         return target.apply(thisArg, [request])
       }
 
-      if (url.origin !== URL_MATCH.origin) {
-        consola.info('Different origin')
+      logger.debug('Criteria met for reading body')
 
-        return target.apply(thisArg, [request])
-      }
+      const body = await parseBody(request.clone())
 
-      if (!url.pathname.match(CONVERSATION_API_REGEX)) {
-        consola.info('Different pathname')
+      if (!body) {
+        logger.debug('Body is invalid or empty')
 
         return target.apply(thisArg, [request])
       }
 
-      consola.info('IN conversations, not sending')
+      const userTextMessage = extractTextMessagesMetadata(body)
 
-      // TODO: maybe I should target to 2022 for a wider range of compatibility and should create a separate personal withResolvers that will do the same thing
-      const { resolve, promise } = Promise.withResolvers<Response>()
+      const lastUserTextMessage = userTextMessage.at(-1)
 
-      const removeResolveListener = bus.onMessage('fetch.resolved', async () => {
-        consola.info('RESOLVED')
-        removeResolveListener()
+      if (!lastUserTextMessage) {
+        logger.debug('Last user text message is not found')
 
-        await bus.sendMessage('ui.modal.close', undefined, 'content-script')
-        const result = await target.apply(thisArg, [request])
-        resolve(result)
+        return target.apply(thisArg, [request])
+      }
+
+      const mappedEmailsToIndices = mapEmailsOccurencesToPartsIndices(lastUserTextMessage.parts)
+
+      const emails = [...mappedEmailsToIndices.keys()]
+
+      if (emails.length === 0) {
+        logger.debug('No active emails')
+
+        return target.apply(thisArg, [request])
+      }
+
+      const {
+        resolve,
+        promise,
+      } = Promise.withResolvers<Response>()
+
+      mainWorldMessager.listenAndHandleFetchResolve(async () => {
+        resolve(await target.apply(thisArg, [request]))
       })
 
-      await bus.sendMessage('ui.modal.open', [{ email: 'mihai@mihai.com' }], 'content-script')
+      mainWorldMessager.listenAndHandleFetchAnonymize(
+        async () => {
+          resolve(await target.apply(thisArg, [new Request(request, { body: JSON.stringify(body) })]))
+        },
+        mappedEmailsToIndices,
+        lastUserTextMessage.messageRef,
+      )
+
+      const vals = emails.map(value => ({ value }))
+
+      await mainWorldMessager.sendIssuesSet(vals)
 
       return promise
     },
   })
 
   Reflect.set(globalThis, 'fetch', proxiedFetch)
+
+  return () => {
+    mainWorldMessager.cleanup()
+  }
 })

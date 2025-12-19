@@ -4,6 +4,7 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   srcDir: 'src',
   manifest: {
+    permissions: ['storage'],
     web_accessible_resources: [
       {
         resources: ['injected-main-world.js'],
