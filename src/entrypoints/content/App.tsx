@@ -1,4 +1,5 @@
 import { Box, Tabs, Theme } from '@radix-ui/themes'
+import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { DismissedTab } from '@/components/DismissedTab/DismissedTab'
 import { HistoryTab } from '@/components/HistoryTab/HistoryTab'
@@ -50,7 +51,7 @@ function App() {
     media.addEventListener('change', handler)
 
     return () => media.removeEventListener('change', handler)
-  })
+  }, [media])
 
   return (
     <>
@@ -109,7 +110,6 @@ function App() {
             )
           }
         </MyModal>
-
       </Theme>
     </>
   )

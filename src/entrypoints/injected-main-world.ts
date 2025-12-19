@@ -1,80 +1,85 @@
+import { initPegasusTransport } from '@webext-pegasus/transport/window'
 import consola from 'consola'
 import { MainMessagingService } from '@/services/MainMessaginService'
 
-export default defineUnlistedScript(() => {
-  const mainWorldMessager = new MainMessagingService()
+export default defineUnlistedScript({
+  main: () => {
+    initPegasusTransport({ namespace: EXTENSION_NAMESPACE })
 
-  const logger = consola.withTag('TrappedFetch')
-  logger.level = 5
+    const mainWorldMessager = MainMessagingService.create()
 
-  const proxiedFetch = new Proxy(fetch, {
-    async apply(target, thisArg, argumentsList: Parameters<typeof fetch>) {
-      logger.debug('Called fetch')
+    const logger = consola.withTag('TrappedFetch')
+    logger.level = 5
 
-      const request = new Request(...argumentsList)
+    const proxiedFetch = new Proxy(fetch, {
+      async apply(target, thisArg, argumentsList: Parameters<typeof fetch>) {
+        logger.debug('Called fetch')
 
-      if (!shouldReadBody(request)) {
-        return target.apply(thisArg, [request])
-      }
+        const request = new Request(...argumentsList)
 
-      logger.debug('Criteria met for reading body')
+        if (!shouldReadBody(request)) {
+          return target.apply(thisArg, [request])
+        }
 
-      const body = await parseBody(request.clone())
+        logger.debug('Criteria met for reading body')
 
-      if (!body) {
-        logger.debug('Body is invalid or empty')
+        const body = await parseBody(request.clone())
 
-        return target.apply(thisArg, [request])
-      }
+        if (!body) {
+          logger.debug('Body is invalid or empty')
 
-      const userTextMessage = extractTextMessagesMetadata(body)
+          return target.apply(thisArg, [request])
+        }
 
-      const lastUserTextMessage = userTextMessage.at(-1)
+        const userTextMessage = extractTextMessagesMetadata(body)
 
-      if (!lastUserTextMessage) {
-        logger.debug('Last user text message is not found')
+        const lastUserTextMessage = userTextMessage.at(-1)
 
-        return target.apply(thisArg, [request])
-      }
+        if (!lastUserTextMessage) {
+          logger.debug('Last user text message is not found')
 
-      const mappedEmailsToIndices = mapEmailsOccurencesToPartsIndices(lastUserTextMessage.parts)
+          return target.apply(thisArg, [request])
+        }
 
-      const emails = [...mappedEmailsToIndices.keys()]
+        const mappedEmailsToIndices = mapEmailsOccurencesToPartsIndices(lastUserTextMessage.parts)
 
-      if (emails.length === 0) {
-        logger.debug('No active emails')
+        const emails = [...mappedEmailsToIndices.keys()]
 
-        return target.apply(thisArg, [request])
-      }
+        if (emails.length === 0) {
+          logger.debug('No active emails')
 
-      const {
-        resolve,
-        promise,
-      } = Promise.withResolvers<Response>()
+          return target.apply(thisArg, [request])
+        }
 
-      mainWorldMessager.listenAndHandleFetchResolve(async () => {
-        resolve(await target.apply(thisArg, [request]))
-      })
+        const {
+          promise,
+          resolve,
+        } = Promise.withResolvers<Response>()
 
-      mainWorldMessager.listenAndHandleFetchAnonymize(
-        async () => {
-          resolve(await target.apply(thisArg, [new Request(request, { body: JSON.stringify(body) })]))
-        },
-        mappedEmailsToIndices,
-        lastUserTextMessage.messageRef,
-      )
+        mainWorldMessager.listenAndHandleFetchResolve(async () => {
+          resolve(await target.apply(thisArg, [request]))
+        })
 
-      const vals = emails.map(value => ({ value }))
+        mainWorldMessager.listenAndHandleFetchAnonymize(
+          async () => {
+            resolve(await target.apply(thisArg, [new Request(request, { body: JSON.stringify(body) })]))
+          },
+          mappedEmailsToIndices,
+          lastUserTextMessage.messageRef,
+        )
 
-      await mainWorldMessager.sendIssuesSet(vals)
+        const vals = emails.map(value => ({ value }))
 
-      return promise
-    },
-  })
+        await mainWorldMessager.sendIssuesSet(vals)
 
-  Reflect.set(globalThis, 'fetch', proxiedFetch)
+        return promise
+      },
+    })
 
-  return () => {
-    mainWorldMessager.cleanup()
-  }
+    Reflect.set(globalThis, 'fetch', proxiedFetch)
+
+    return () => {
+      mainWorldMessager.cleanup()
+    }
+  },
 })

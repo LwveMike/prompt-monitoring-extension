@@ -10,7 +10,7 @@
     "pnpm": "^10.0.0"
   },
   "scripts": {
-    "dev": "wxt",
+    "dev": "wxt -b firefox",
     "dev:firefox": "wxt -b firefox",
     "build": "npm-run-all -p build:chrome build:firefox",
     "build:firefox": "wxt build -b firefox",
@@ -30,7 +30,6 @@
     "@radix-ui/themes": "^3.2.1",
     "@reduxjs/toolkit": "^2.11.2",
     "@webext-pegasus/transport": "^0.3.6",
-    "add": "^2.0.6",
     "consola": "^3.4.2",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",

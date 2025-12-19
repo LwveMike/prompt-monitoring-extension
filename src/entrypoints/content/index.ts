@@ -1,20 +1,29 @@
-import { uiMessagingService } from '@/services/UiMessagingService'
+import { initPegasusTransport } from '@webext-pegasus/transport/content-script'
+import { UiMessagingService } from '@/services/UiMessagingService'
 import { hydrateStore, store } from '@/store'
 import { issuesSlice } from '@/store/features/issues'
-import { injectScriptCrossBrowser } from '@/utils/inject-script'
 import { mount } from './main'
 
 export default defineContentScript({
   matches: ['https://chatgpt.com/*'],
-  runAt: 'document_idle',
+  runAt: 'document_end',
   world: 'ISOLATED',
   cssInjectionMode: 'ui',
   async main(ctx) {
+    initPegasusTransport({ allowWindowMessagingForNamespace: EXTENSION_NAMESPACE })
+
+    const uiMessagingService = UiMessagingService.create()
+
+    if (import.meta.env.BROWSER === 'firefox') {
+      await injectScriptCrossBrowser(document, '/injected-main-world.js')
+    }
+    else {
+      await injectScript('/injected-main-world.js')
+    }
+
     await hydrateStore()
 
     await mount(ctx)
-
-    injectScriptCrossBrowser(document, '/injected-main-world.js')
 
     uiMessagingService.registerIssuesSet({
       onSetIssues: (issues) => {

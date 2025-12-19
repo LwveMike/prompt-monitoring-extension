@@ -1,7 +1,6 @@
 import type { MessageBusMessages, RemoveListenerCallback } from '@/common/types'
 import type { Issue } from '@/store/features/types'
 import { definePegasusMessageBus } from '@webext-pegasus/transport'
-import { initPegasusTransport } from '@webext-pegasus/transport/window'
 import consola from 'consola'
 import { REDACTED_TOKEN } from '@/utils/constants'
 
@@ -9,12 +8,10 @@ export class MainMessagingService {
   readonly #bus
   readonly #listeners = new Map<keyof MessageBusMessages, RemoveListenerCallback>()
 
-  constructor() {
-    initPegasusTransport({ namespace: EXTENSION_NAMESPACE })
-
+  private constructor() {
     this.#bus = definePegasusMessageBus<MessageBusMessages>()
 
-    MainMessagingService._logger.info('Init')
+    MainMessagingService._logger.info('Create')
   }
 
   #removeListenerIfExists(key: keyof MessageBusMessages) {
@@ -73,6 +70,8 @@ export class MainMessagingService {
   ) {
     const KEY = 'fetch.resolve'
 
+    this.#removeListenerIfExists(KEY)
+
     const listener = this.#bus.onMessage(KEY, async ({ sender }) => {
       MainMessagingService._logger.info(`onMessage: ${KEY}`)
 
@@ -110,4 +109,25 @@ export class MainMessagingService {
   }
 
   private static readonly _logger = consola.withTag(MainMessagingService.name)
+  private static _instance: MainMessagingService
+
+  public static create() {
+    if (MainMessagingService._instance) {
+      MainMessagingService._logger.info('MainMessaginService already initialized')
+
+      return MainMessagingService._instance
+    }
+
+    MainMessagingService._instance = new MainMessagingService()
+
+    return MainMessagingService._instance
+  }
+
+  public static getInstance() {
+    if (!MainMessagingService._instance) {
+      throw new Error('Call create first')
+    }
+
+    return MainMessagingService._instance
+  }
 }

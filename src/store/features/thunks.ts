@@ -1,13 +1,15 @@
 import type { RootState } from '..'
 import type { AnonymizationChange } from './types'
 import { createAsyncThunk } from '@reduxjs/toolkit'
-import { uiMessagingService } from '@/services/UiMessagingService'
+import { UiMessagingService } from '@/services/UiMessagingService'
 import { issuesSlice } from './issues'
 import { selectActiveIssues } from './selectors'
 
 export const fetchResolve = createAsyncThunk<void, void, { state: RootState }>(
   'issues/fetchResolve',
   async () => {
+    const uiMessagingService = UiMessagingService.getInstance()
+
     await uiMessagingService.sendFetchResolve()
   },
 )
@@ -15,6 +17,8 @@ export const fetchResolve = createAsyncThunk<void, void, { state: RootState }>(
 export const applyChanges = createAsyncThunk<void, void, { state: RootState }>(
   'issues/applyChanges',
   async (_, api) => {
+    const uiMessagingService = UiMessagingService.getInstance()
+
     const state = api.getState()
     const changes = state.issues.changes
     const grouped = Object.groupBy(changes, ({ action }) => action)

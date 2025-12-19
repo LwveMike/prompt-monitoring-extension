@@ -1,7 +1,6 @@
 import type { MessageBusMessages, RemoveListenerCallback } from '@/common/types'
 import type { ActionType, Change, Issue } from '@/store/features/types'
 import { definePegasusMessageBus } from '@webext-pegasus/transport'
-import { initPegasusTransport } from '@webext-pegasus/transport/content-script'
 import consola from 'consola'
 
 type RegisterIssuesSetArgs = {
@@ -12,10 +11,10 @@ export class UiMessagingService {
   readonly #bus
   readonly #listeners = new Map<keyof MessageBusMessages, RemoveListenerCallback>()
 
-  constructor() {
-    initPegasusTransport({ allowWindowMessagingForNamespace: EXTENSION_NAMESPACE })
-
+  private constructor() {
     this.#bus = definePegasusMessageBus<MessageBusMessages>()
+
+    UiMessagingService._logger.info('Create')
   }
 
   #removeListenerIfExists(key: keyof MessageBusMessages) {
@@ -84,6 +83,25 @@ export class UiMessagingService {
   }
 
   private static readonly _logger = consola.withTag(UiMessagingService.name)
-}
+  private static _instance: UiMessagingService
 
-export const uiMessagingService = new UiMessagingService()
+  public static create() {
+    if (UiMessagingService._instance) {
+      UiMessagingService._logger.info('UiMessaginService already initialized')
+
+      return UiMessagingService._instance
+    }
+
+    UiMessagingService._instance = new UiMessagingService()
+
+    return UiMessagingService._instance
+  }
+
+  public static getInstance() {
+    if (!UiMessagingService._instance) {
+      throw new Error('Call create first')
+    }
+
+    return UiMessagingService._instance
+  }
+}

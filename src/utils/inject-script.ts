@@ -8,18 +8,21 @@ export function injectScriptCrossBrowser(
   document: Document,
   path: PublicPath,
 ) {
-  const logger = consola.withTag('injectScriptCrossBrowser')
+  return new Promise<void>((resolve) => {
+    const logger = consola.withTag('injectScriptCrossBrowser')
 
-  const scriptElement = document.createElement('script')
-  scriptElement.src = browser.runtime.getURL(path)
-  scriptElement.async = false
-  document.documentElement.appendChild(scriptElement)
+    const scriptElement = document.createElement('script')
+    scriptElement.src = browser.runtime.getURL(path)
+    scriptElement.async = true
+    document.documentElement.appendChild(scriptElement)
 
-  logger.info('Inject MAIN world script')
+    logger.info('Inject MAIN world script')
 
-  scriptElement.addEventListener('load', () => {
-    logger.info('MAIN world script injected')
+    scriptElement.addEventListener('load', () => {
+      logger.info('MAIN world script injected')
 
-    scriptElement.remove()
-  }, { once: true })
+      scriptElement.remove()
+      resolve()
+    }, { once: true })
+  })
 }
