@@ -1,5 +1,5 @@
 import type { StorageItemKey } from '#imports'
-import type { TransformFn } from '@/common/types'
+import type { TransformFn } from '@/types/storage'
 import { storage } from '#imports'
 
 export class StorageService<TType> {

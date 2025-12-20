@@ -2,7 +2,7 @@ import { ContentScriptContext, fakeBrowser, injectScript } from '#imports'
 import { initPegasusTransport } from '@webext-pegasus/transport/content-script'
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest'
 import contentEntrypoint from '@/entrypoints/content/index'
-import { injectScriptCrossBrowser } from '@/utils/inject-script'
+import { injectScriptFirefox } from '@/utils/inject-script-firefox'
 
 const MAIN_WORLD_SCRIPT_NAME = '/main-world.js'
 
@@ -18,8 +18,8 @@ vi.mock('@webext-pegasus/transport', () => ({
   }),
 }))
 
-vi.mock('@/utils/inject-script', () => ({
-  injectScriptCrossBrowser: vi.fn(),
+vi.mock('@/utils/inject-script-firefox', () => ({
+  injectScriptFirefox: vi.fn(),
 }))
 
 vi.mock('wxt/utils/inject-script', () => ({
@@ -73,12 +73,12 @@ describe('content script entrypoint', () => {
       const ctx = new ContentScriptContext('test')
       await contentEntrypoint.main(ctx)
 
-      const mockedInjectScriptCrossBrowser = vi.mocked(injectScriptCrossBrowser)
+      const mockedInjectScriptFirefox = vi.mocked(injectScriptFirefox)
 
-      expect(mockedInjectScriptCrossBrowser).toHaveBeenCalledOnce()
+      expect(mockedInjectScriptFirefox).toHaveBeenCalledOnce()
 
-      assert.isDefined(mockedInjectScriptCrossBrowser.mock.calls[0])
-      expect(mockedInjectScriptCrossBrowser.mock.calls[0][1]).toStrictEqual(MAIN_WORLD_SCRIPT_NAME)
+      assert.isDefined(mockedInjectScriptFirefox.mock.calls[0])
+      expect(mockedInjectScriptFirefox.mock.calls[0][1]).toStrictEqual(MAIN_WORLD_SCRIPT_NAME)
     })
   })
 })

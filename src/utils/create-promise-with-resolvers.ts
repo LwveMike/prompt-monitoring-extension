@@ -1,5 +1,4 @@
-type PromiseResolveFn<TData> = (value: TData | PromiseLike<TData>) => void
-type PromiseRejectFn = (reason?: any) => void
+import type { PromiseRejectFn, PromiseResolveFn } from '@/types/common'
 
 /**
  * Created this instead of using `Promise.withResolvers()` so we can assure better browser support.

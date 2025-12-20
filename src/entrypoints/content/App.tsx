@@ -1,10 +1,10 @@
 import { Box, Tabs, Theme } from '@radix-ui/themes'
-import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { DismissedTab } from '@/components/DismissedTab/DismissedTab'
 import { HistoryTab } from '@/components/HistoryTab/HistoryTab'
 import { IssuesTab } from '@/components/IssuesTab/IssuesTab'
 import { MyModal } from '@/components/Modal/MyModal'
+import { useColorScheme } from '@/hooks/useColorScheme'
 import { store } from '@/store'
 import { selectIsModalOpen } from '@/store/features/selectors'
 import { anonymizeAll, keepAll } from '@/store/features/thunks'
@@ -41,17 +41,7 @@ function App() {
     },
   ]
 
-  const media = matchMedia('(prefers-color-scheme: dark)')
-  const [appearance, setAppearance] = useState<'dark' | 'light'>(
-    media.matches ? 'dark' : 'light',
-  )
-
-  useEffect(() => {
-    const handler = (e: MediaQueryListEvent) => setAppearance(e.matches ? 'dark' : 'light')
-    media.addEventListener('change', handler)
-
-    return () => media.removeEventListener('change', handler)
-  }, [media])
+  const appearance = useColorScheme()
 
   return (
     <>

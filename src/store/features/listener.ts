@@ -1,4 +1,4 @@
-import type { AppStartListening } from '..'
+import type { AppStartListening } from '@/types/store'
 import { createListenerMiddleware } from '@reduxjs/toolkit'
 import { dismissedStorageService } from '@/services/DismissedStorageService'
 import { historyStorageService } from '@/services/HistoryStorageService'
@@ -11,7 +11,6 @@ export const issuesListenerMiddleware = createListenerMiddleware()
 const startListening = issuesListenerMiddleware.startListening as AppStartListening
 
 startListening({
-  // actionCreator: issuesSlice.actions.addChange,
   matcher: (action) => {
     return issuesSlice.actions.addChange.match(action)
       || issuesSlice.actions.set.match(action)

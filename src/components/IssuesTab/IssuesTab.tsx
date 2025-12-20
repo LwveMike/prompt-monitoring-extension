@@ -1,4 +1,4 @@
-import type { Change } from '@/store/features/types'
+import type { Change } from '@/types/issues'
 import { Flex } from '@radix-ui/themes'
 import { useDispatch, useSelector } from 'react-redux'
 import { issuesSlice } from '@/store/features/issues'

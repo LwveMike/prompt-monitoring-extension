@@ -1,4 +1,4 @@
-import type { RootState } from '..'
+import type { RootState } from '@/types/store'
 import { createSelector } from '@reduxjs/toolkit'
 import { toSorted } from '@/utils/array'
 

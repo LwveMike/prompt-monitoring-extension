@@ -1,4 +1,3 @@
-import type { TypedAddListener, TypedStartListening } from '@reduxjs/toolkit'
 import { configureStore } from '@reduxjs/toolkit'
 import { dismissedStorageService } from '@/services/DismissedStorageService'
 import { historyStorageService } from '@/services/HistoryStorageService'
@@ -31,9 +30,3 @@ export async function hydrateStore() {
 
   logger.info('Store hydrated')
 }
-
-export type RootState = ReturnType<typeof store.getState>
-export type AppDispatch = typeof store.dispatch
-
-export type AppStartListening = TypedStartListening<RootState, AppDispatch>
-export type AppAddListener = TypedAddListener<RootState, AppDispatch>

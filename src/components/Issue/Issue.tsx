@@ -1,4 +1,4 @@
-import type { Change } from '@/store/features/types'
+import type { Change } from '@/types/issues'
 import { EyeOpenIcon, LapTimerIcon, MagicWandIcon } from '@radix-ui/react-icons'
 import { Button, Card, Text } from '@radix-ui/themes'
 import { Flex } from '@radix-ui/themes/dist/cjs/index.js'

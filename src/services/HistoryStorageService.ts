@@ -1,4 +1,4 @@
-import type { HistoricalIssue } from '@/store/features/types'
+import type { HistoricalIssue } from '@/types/issues'
 import { isObject } from '@/utils/is-object'
 import { StorageService } from './StorageService'
 

@@ -22,12 +22,3 @@ export type HistoricalIssue = Issue & {
   action: ActionType
   loggedAt: number
 }
-
-export type HistoricalIssueWithId = HistoricalIssue & Record<'id', string>
-
-export type InitialState = {
-  issues: Issue[]
-  dismissedIssues: DismissedIssue[]
-  changes: Change[]
-  history: HistoricalIssueWithId[]
-}

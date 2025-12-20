@@ -1,4 +1,4 @@
-import type { MessageBusMessages, RemoveListenerCallback } from '@/common/types'
+import type { MessageBusMessages, RemoveListenerCallback } from '@/types/messaging'
 import { definePegasusMessageBus } from '@webext-pegasus/transport'
 import { getLogger } from '@/utils/logger'
 

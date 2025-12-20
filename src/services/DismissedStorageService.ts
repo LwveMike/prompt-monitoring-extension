@@ -1,4 +1,4 @@
-import type { DismissedIssue } from '@/store/features/types'
+import type { DismissedIssue } from '@/types/issues'
 import { isObject } from '@/utils/is-object'
 import { StorageService } from './StorageService'
 

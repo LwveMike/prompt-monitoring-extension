@@ -1,5 +1,5 @@
-import type { RootState } from '..'
-import type { AnonymizationChange } from './types'
+import type { AnonymizationChange } from '@/types/issues'
+import type { RootState } from '@/types/store'
 import { createAsyncThunk } from '@reduxjs/toolkit'
 import { UiMessagingService } from '@/services/UiMessagingService'
 import { groupBy } from '@/utils/array'

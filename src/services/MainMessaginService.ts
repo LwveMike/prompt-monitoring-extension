@@ -1,5 +1,5 @@
-import type { Issue } from '@/store/features/types'
-import type { ChatGPTUserTextMessage } from '@/utils/chatgpt-parser'
+import type { ChatGPTUserTextMessage } from '@/types/chatgpt-parser'
+import type { Issue } from '@/types/issues'
 import { BaseMessagingService } from '@/services/BaseMessagingService'
 import { REDACTED_TOKEN } from '@/utils/constants'
 

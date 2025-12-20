@@ -4,7 +4,7 @@ import { UiMessagingService } from '@/services/UiMessagingService'
 import { hydrateStore, store } from '@/store'
 import { issuesSlice } from '@/store/features/issues'
 import { EXTENSION_NAMESPACE } from '@/utils/constants'
-import { injectScriptCrossBrowser } from '@/utils/inject-script'
+import { injectScriptFirefox } from '@/utils/inject-script-firefox'
 import { getLogger } from '@/utils/logger'
 import { mount } from './main'
 
@@ -22,7 +22,7 @@ export default defineContentScript({
     const uiMessagingService = UiMessagingService.create()
 
     if (import.meta.env.BROWSER === 'firefox') {
-      await injectScriptCrossBrowser(document, '/main-world.js')
+      await injectScriptFirefox(document, '/main-world.js')
     }
     else {
       await injectScript('/main-world.js')

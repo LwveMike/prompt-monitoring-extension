@@ -1,4 +1,5 @@
-import type { Change, DismissedIssue, HistoricalIssue, HistoricalIssueWithId, InitialState, Issue } from './types'
+import type { Change, DismissedIssue, HistoricalIssue, Issue } from '@/types/issues'
+import type { HistoricalIssueWithId, InitialState } from '@/types/store'
 import { createSlice, nanoid } from '@reduxjs/toolkit'
 import { applyChanges, fetchResolve } from './thunks'
 

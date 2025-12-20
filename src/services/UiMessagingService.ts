@@ -1,4 +1,4 @@
-import type { Issue } from '@/store/features/types'
+import type { Issue } from '@/types/issues'
 import { BaseMessagingService } from '@/services/BaseMessagingService'
 
 type RegisterIssuesSetArgs = {

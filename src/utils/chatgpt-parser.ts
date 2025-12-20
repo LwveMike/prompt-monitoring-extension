@@ -1,41 +1,6 @@
+import type { ChatGPTMessage, ChatGPTRequestContext, ChatGPTUserTextMessage, ParsedChatGPTBody, TextMessagesMetadata } from '@/types/chatgpt-parser'
 import { CONVERSATION_API_REGEX, EMAIL_REGEX, URL_MATCH } from '@/utils/constants'
 import { isObject } from './is-object'
-
-export type TextMessagesMetadata = {
-  index: number
-  parts: ChatGPTUserTextMessage['content']['parts']
-  messageRef: ChatGPTUserTextMessage
-}
-
-export type ChatGPTMessage = {
-  author: {
-    role: string
-  }
-  content: {
-    content_type: string
-    parts: unknown[]
-  }
-}
-
-export type ChatGPTUserTextMessage = {
-  author: {
-    role: 'user'
-  }
-  content: {
-    content_type: 'text'
-    parts: string[]
-  }
-}
-
-export type ParsedChatGPTBody = {
-  messages: unknown[]
-}
-
-export type ChatGPTRequestContext = {
-  body: ParsedChatGPTBody
-  lastUserTextMessage: TextMessagesMetadata
-  mappedEmailsToIndices: Map<string, number[]>
-}
 
 function isMessage(message: unknown): message is ChatGPTMessage {
   return (

@@ -4,7 +4,7 @@ import { browser } from 'wxt/browser'
 /**
  * This is needed because, the injectScript from WXT doesn't work for firefox, because firefox has sctricter CSP rules
  */
-export function injectScriptCrossBrowser(
+export function injectScriptFirefox(
   document: Document,
   path: PublicPath,
 ) {
