@@ -138,6 +138,7 @@ function shouldReadBody(request: Request) {
     request.method.toLocaleLowerCase() === 'post'
     && url.origin === URL_MATCH.origin
     && url.pathname.match(CONVERSATION_API_REGEX)
+    && request.headers.get('content-type')?.toLowerCase() === 'application/json'
   )
 }
 

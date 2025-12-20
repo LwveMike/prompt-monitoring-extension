@@ -9,7 +9,7 @@ export class UiMessagingService extends BaseMessagingService {
   private static _instance: UiMessagingService
 
   private constructor() {
-    super('UiMessaging')
+    super('UiMessagingService')
   }
 
   public static create() {
