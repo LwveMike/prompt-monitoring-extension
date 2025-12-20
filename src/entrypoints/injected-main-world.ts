@@ -3,6 +3,7 @@ import { initPegasusTransport } from '@webext-pegasus/transport/window'
 import { MainMessagingService } from '@/services/MainMessaginService'
 import { getChatGPTRequestContext } from '@/utils/chatgpt-parser'
 import { EXTENSION_NAMESPACE } from '@/utils/constants'
+import { createPromiseWithResolvers } from '@/utils/createPromiseWithResolvers'
 import { getLogger } from '@/utils/logger'
 
 export default defineUnlistedScript({
@@ -26,10 +27,7 @@ export default defineUnlistedScript({
 
         const { body, lastUserTextMessage, mappedEmailsToIndices } = context
 
-        const {
-          promise,
-          resolve,
-        } = Promise.withResolvers<Response>()
+        const { promise, resolve } = createPromiseWithResolvers<Response>()
 
         mainWorldMessager.listenAndHandleFetchResolve(async () => {
           resolve(await target.apply(thisArg, [request]))

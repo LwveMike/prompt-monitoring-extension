@@ -5,6 +5,7 @@ export default defineConfig({
   srcDir: 'src',
   imports: false,
   manifest: {
+    name: 'prompt-monitoring-extension',
     permissions: ['storage'],
     web_accessible_resources: [
       {

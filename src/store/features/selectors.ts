@@ -7,7 +7,12 @@ export const selectActiveIssues = createSelector(
     (state: RootState) => state.issues.dismissedIssues,
   ],
   (issues, dismissedIssues) => {
-    const dismissedValues = new Set(dismissedIssues.map(({ value }) => value))
+    const now = Date.now()
+    const dismissedValues = new Set(
+      dismissedIssues
+        .filter(({ expiresAt }) => expiresAt > now)
+        .map(({ value }) => value),
+    )
 
     return issues.filter(({ value }) => !dismissedValues.has(value))
   },

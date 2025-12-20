@@ -6,7 +6,6 @@ import { EmptyContent } from '../EmptyContent/EmptyContent'
 
 export function HistoryTab() {
   const history = useSelector(selectSortedHistory)
-
   if (history.length === 0) {
     return (
       <EmptyContent
