@@ -24,6 +24,7 @@ The Modal contains 3 tabs ( 2 from the assignment and 1 that I considered like a
 - Storage parsing and transformation ( if a user changes the values in extension storage, the extension will try to parse that and transform it to the correct format, otherwise it will use the default values )
 - Dismissal of issues + Remove the Dismissal
 - History
+- Theming
 
 ## Images:
 
@@ -113,3 +114,11 @@ After you've zipped the extension for your desired browser:
 4. Click *Deubg Add-ons*.
 5. On the new page, click *Load Temporary Add-on*.
 6. Select your zip from the `.output` from the project.
+
+## Testing:
+
+Even though there are just a few tests, you can run them using:
+
+```sh
+pnpm run test
+```
