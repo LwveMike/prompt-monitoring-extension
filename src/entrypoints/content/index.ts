@@ -17,7 +17,7 @@ export default defineContentScript({
     const logger = getLogger('ContentScript')
 
     initPegasusTransport({ allowWindowMessagingForNamespace: EXTENSION_NAMESPACE })
-    logger.info('Pegasus transport initialized')
+    logger.info('Initialized transport layer')
 
     const uiMessagingService = UiMessagingService.create()
 

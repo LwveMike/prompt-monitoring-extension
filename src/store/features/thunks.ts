@@ -24,6 +24,17 @@ export const applyChanges = createAsyncThunk<void, void, { state: RootState }>(
     const changes = state.issues.changes
     const grouped = Object.groupBy(changes, ({ action }) => action)
 
+    const anonymizationChanges = (grouped.anonymize ?? []) as AnonymizationChange[]
+
+    if (anonymizationChanges.length > 0) {
+      await uiMessagingService.sendFetchAnonymize(
+        anonymizationChanges.map(({ value }) => value),
+      )
+    }
+    else {
+      await uiMessagingService.sendFetchResolve()
+    }
+
     const now = Date.now()
     const newValues = changes.map(({ value, action }) => ({ value, action, loggedAt: now }))
     api.dispatch(issuesSlice.actions.appendHistory(newValues))
@@ -39,18 +50,6 @@ export const applyChanges = createAsyncThunk<void, void, { state: RootState }>(
 
       api.dispatch(issuesSlice.actions.setDismissedIssues(newValue))
     }
-
-    const anonymizationChanges = (grouped.anonymize ?? []) as AnonymizationChange[]
-
-    if (anonymizationChanges.length > 0) {
-      await uiMessagingService.sendFetchAnonymize(
-        anonymizationChanges.map(({ value }) => value),
-      )
-
-      return
-    }
-
-    api.dispatch(fetchResolve())
   },
 )
 
