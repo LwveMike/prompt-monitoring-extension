@@ -1,5 +1,6 @@
 import type { RootState } from '..'
 import { createSelector } from '@reduxjs/toolkit'
+import { toSorted } from '@/utils/array'
 
 export const selectActiveIssues = createSelector(
   [
@@ -27,12 +28,12 @@ export const selectSortedHistory = createSelector(
   [
     (state: RootState) => state.issues.history,
   ],
-  history => history.toSorted((a, b) => b.loggedAt - a.loggedAt),
+  history => toSorted(history, (a, b) => b.loggedAt - a.loggedAt),
 )
 
 export const selectSortedDismissedIssues = createSelector(
   [
     (state: RootState) => state.issues.dismissedIssues,
   ],
-  dismissed => dismissed.toSorted((a, b) => b.expiresAt - a.expiresAt),
+  dismissed => toSorted(dismissed, (a, b) => b.expiresAt - a.expiresAt),
 )

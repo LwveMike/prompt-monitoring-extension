@@ -2,6 +2,7 @@ import type { RootState } from '..'
 import type { AnonymizationChange } from './types'
 import { createAsyncThunk } from '@reduxjs/toolkit'
 import { UiMessagingService } from '@/services/UiMessagingService'
+import { groupBy } from '@/utils/array'
 import { DISMISSAL_TIME } from '@/utils/constants'
 import { issuesSlice } from './issues'
 import { selectActiveIssues } from './selectors'
@@ -22,7 +23,7 @@ export const applyChanges = createAsyncThunk<void, void, { state: RootState }>(
 
     const state = api.getState()
     const changes = state.issues.changes
-    const grouped = Object.groupBy(changes, ({ action }) => action)
+    const grouped = groupBy(changes, ({ action }) => action)
 
     const anonymizationChanges = (grouped.anonymize ?? []) as AnonymizationChange[]
 
