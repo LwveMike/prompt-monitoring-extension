@@ -91,6 +91,7 @@ function App() {
                       <Tabs.Content
                         value={key}
                         key={key}
+                        className="tabs-content"
                         style={{
                           height: '100%',
                         }}

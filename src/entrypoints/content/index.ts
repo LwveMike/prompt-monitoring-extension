@@ -5,6 +5,7 @@ import { hydrateStore, store } from '@/store'
 import { issuesSlice } from '@/store/features/issues'
 import { EXTENSION_NAMESPACE } from '@/utils/constants'
 import { injectScriptCrossBrowser } from '@/utils/inject-script'
+import { getLogger } from '@/utils/logger'
 import { mount } from './main'
 
 export default defineContentScript({
@@ -13,7 +14,10 @@ export default defineContentScript({
   world: 'ISOLATED',
   cssInjectionMode: 'ui',
   async main(ctx) {
+    const logger = getLogger('ContentScript')
+
     initPegasusTransport({ allowWindowMessagingForNamespace: EXTENSION_NAMESPACE })
+    logger.info('Pegasus transport initialized')
 
     const uiMessagingService = UiMessagingService.create()
 
@@ -25,7 +29,6 @@ export default defineContentScript({
     }
 
     await hydrateStore()
-
     await mount(ctx)
 
     uiMessagingService.registerIssuesSet({

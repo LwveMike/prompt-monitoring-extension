@@ -1,4 +1,3 @@
-import consola from 'consola'
 import { CONVERSATION_API_REGEX, EMAIL_REGEX, URL_MATCH } from '@/utils/constants'
 import { isObject } from './isObject'
 
@@ -32,7 +31,13 @@ export type ParsedChatGPTBody = {
   messages: unknown[]
 }
 
-export function isMessage(message: unknown): message is ChatGPTMessage {
+export type ChatGPTRequestContext = {
+  body: ParsedChatGPTBody
+  lastUserTextMessage: TextMessagesMetadata
+  mappedEmailsToIndices: Map<string, number[]>
+}
+
+function isMessage(message: unknown): message is ChatGPTMessage {
   return (
     isObject(message)
     && 'author' in message
@@ -48,7 +53,7 @@ export function isMessage(message: unknown): message is ChatGPTMessage {
   )
 }
 
-export function isUserTextMessage(message: ChatGPTMessage): message is ChatGPTUserTextMessage {
+function isUserTextMessage(message: ChatGPTMessage): message is ChatGPTUserTextMessage {
   const {
     author: { role },
     content,
@@ -62,7 +67,7 @@ export function isUserTextMessage(message: ChatGPTMessage): message is ChatGPTUs
   )
 }
 
-export function extractTextMessagesMetadata(body: ParsedChatGPTBody) {
+function extractTextMessagesMetadata(body: ParsedChatGPTBody) {
   return body.messages.reduce<TextMessagesMetadata[]>((accumulator, current, index) => {
     if (
       isMessage(current)
@@ -79,7 +84,7 @@ export function extractTextMessagesMetadata(body: ParsedChatGPTBody) {
   }, [])
 }
 
-export async function parseBody(request: Request) {
+async function parseBody(request: Request) {
   try {
     const body: unknown = await request.json()
 
@@ -87,9 +92,7 @@ export async function parseBody(request: Request) {
 
     return body
   }
-  catch (err) {
-    consola.error('Failed to parse body', err)
-
+  catch (_) {
     return null
   }
 }
@@ -97,7 +100,7 @@ export async function parseBody(request: Request) {
 /**
  * @throws {Error} If body is not valid
  */
-export function validateBody(body: unknown): asserts body is ParsedChatGPTBody {
+function validateBody(body: unknown): asserts body is ParsedChatGPTBody {
   if (!isObject(body)) {
     throw new Error('Invalid body')
   }
@@ -110,7 +113,7 @@ export function validateBody(body: unknown): asserts body is ParsedChatGPTBody {
   }
 }
 
-export function mapEmailsOccurencesToPartsIndices(parts: ChatGPTUserTextMessage['content']['parts']) {
+function mapEmailsOccurencesToPartsIndices(parts: ChatGPTUserTextMessage['content']['parts']) {
   return parts
     .reduce((accumulator, current, index) => {
       const raw = [...current.matchAll(EMAIL_REGEX)].map(value => value[0].toLocaleLowerCase())
@@ -128,7 +131,7 @@ export function mapEmailsOccurencesToPartsIndices(parts: ChatGPTUserTextMessage[
     }, new Map<string, number[]>())
 }
 
-export function shouldReadBody(request: Request) {
+function shouldReadBody(request: Request) {
   const url = new URL(request.url)
 
   return (
@@ -138,26 +141,33 @@ export function shouldReadBody(request: Request) {
   )
 }
 
-export async function getMappedEmailsToIndices(
-  request: Request,
-) {
-  const body = await parseBody(request)
+export async function getChatGPTRequestContext(request: Request): Promise<ChatGPTRequestContext | null> {
+  if (!shouldReadBody(request)) {
+    return null
+  }
+
+  const body = await parseBody(request.clone())
 
   if (!body) {
-    consola.info('No valid body')
-
-    return new Map()
+    return null
   }
 
   const userTextMessage = extractTextMessagesMetadata(body)
-
   const lastUserTextMessage = userTextMessage.at(-1)
 
   if (!lastUserTextMessage) {
-    consola.info('No last user text message')
-
-    return new Map()
+    return null
   }
 
-  return mapEmailsOccurencesToPartsIndices(lastUserTextMessage.parts)
+  const mappedEmailsToIndices = mapEmailsOccurencesToPartsIndices(lastUserTextMessage.parts)
+
+  if (mappedEmailsToIndices.size === 0) {
+    return null
+  }
+
+  return {
+    body,
+    lastUserTextMessage,
+    mappedEmailsToIndices,
+  }
 }

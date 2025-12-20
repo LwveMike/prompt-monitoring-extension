@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { issuesSlice } from '@/store/features/issues'
 import { selectSortedDismissedIssues } from '@/store/features/selectors'
 import { dateFormatter } from '@/utils/format-date'
+import { EmptyContent } from '../EmptyContent/EmptyContent'
 
 export function DismissedTab() {
   const dismissed = useSelector(selectSortedDismissedIssues)
@@ -14,6 +15,15 @@ export function DismissedTab() {
     const newValue = dismissed.filter(issue => issue.value !== value)
 
     dispatch(issuesSlice.actions.setDismissedIssues(newValue))
+  }
+
+  if (dismissed.length === 0) {
+    return (
+      <EmptyContent
+        primaryText="No dismissed issues"
+        secondaryText="Dismissed items will show up here."
+      />
+    )
   }
 
   return (
@@ -36,13 +46,13 @@ export function DismissedTab() {
                 {value}
               </Text>
               <Flex gap="2" align="center">
-                <Badge color="gray" size="2" variant="outline" highContrast>{`Expires at: ${dateFormatter.format(expiresAt)}`}</Badge>
+                <Badge color="gray" size="3" variant="outline" highContrast>{`Expires at: ${dateFormatter.format(expiresAt)}`}</Badge>
                 <Button
                   color="crimson"
                   variant="surface"
                   radius="large"
-                  size="1"
                   highContrast
+                  size="2"
                   onClick={() => handleCancelDismissal(value)}
                 >
                   <CircleBackslashIcon />

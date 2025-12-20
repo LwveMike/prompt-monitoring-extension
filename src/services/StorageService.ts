@@ -1,7 +1,6 @@
 import type { StorageItemKey } from '#imports'
 import type { TransformFn } from '@/common/types'
 import { storage } from '#imports'
-import consola from 'consola'
 
 export class StorageService<TType> {
   readonly #defaultValue: TType
@@ -19,8 +18,6 @@ export class StorageService<TType> {
   }
 
   public async read() {
-    StorageService._logger.info(`Reading ${this.#key}`)
-
     const values = await storage
       .getItem<TType>(this.#key, {
         fallback: this.#defaultValue,
@@ -30,10 +27,6 @@ export class StorageService<TType> {
   }
 
   public async write(data: TType) {
-    StorageService._logger.info(`Writing ${this.#key}`, data)
-
     await storage.setItem(this.#key, data)
   }
-
-  private static readonly _logger = consola.withTag(StorageService.name)
 }

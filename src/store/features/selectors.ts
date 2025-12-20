@@ -7,9 +7,9 @@ export const selectActiveIssues = createSelector(
     (state: RootState) => state.issues.dismissedIssues,
   ],
   (issues, dismissedIssues) => {
-    const dismissedValues = dismissedIssues.map(({ value }) => value)
+    const dismissedValues = new Set(dismissedIssues.map(({ value }) => value))
 
-    return issues.filter(({ value }) => !dismissedValues.includes(value))
+    return issues.filter(({ value }) => !dismissedValues.has(value))
   },
 )
 

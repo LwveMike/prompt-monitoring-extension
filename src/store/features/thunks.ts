@@ -43,7 +43,9 @@ export const applyChanges = createAsyncThunk<void, void, { state: RootState }>(
     const anonymizationChanges = (grouped.anonymize ?? []) as AnonymizationChange[]
 
     if (anonymizationChanges.length > 0) {
-      await uiMessagingService.sendFetchAnonymize(anonymizationChanges)
+      await uiMessagingService.sendFetchAnonymize(
+        anonymizationChanges.map(({ value }) => value),
+      )
 
       return
     }

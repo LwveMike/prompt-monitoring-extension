@@ -1,121 +1,17 @@
-import type { MessageBusMessages, RemoveListenerCallback } from '@/common/types'
 import type { Issue } from '@/store/features/types'
-import type { ChatGPTUserTextMessage } from '@/utils/transformations'
-import { definePegasusMessageBus } from '@webext-pegasus/transport'
-import consola from 'consola'
+import type { ChatGPTUserTextMessage } from '@/utils/chatgpt-parser'
+import { BaseMessagingService } from '@/services/BaseMessagingService'
 import { REDACTED_TOKEN } from '@/utils/constants'
 
-export class MainMessagingService {
-  readonly #bus
-  readonly #listeners = new Map<keyof MessageBusMessages, RemoveListenerCallback>()
+export class MainMessagingService extends BaseMessagingService {
+  private static _instance: MainMessagingService
 
   private constructor() {
-    this.#bus = definePegasusMessageBus<MessageBusMessages>()
-
-    MainMessagingService._logger.info('Create')
+    super('MainMessagingService')
   }
-
-  #removeListenerIfExists(key: keyof MessageBusMessages) {
-    const listener = this.#listeners.get(key)
-
-    if (listener) {
-      listener()
-
-      this.#listeners.delete(key)
-    }
-  }
-
-  public listenAndHandleFetchAnonymize(
-    handleResolve: () => Promise<void>,
-    m: Map<string, number[]>,
-    messageRef: ChatGPTUserTextMessage,
-  ) {
-    const KEY = 'fetch.anonymize'
-
-    this.#removeListenerIfExists(KEY)
-
-    const listener = this.#bus.onMessage(KEY, async ({ sender, data }) => {
-      // TODO: investigate why it is called twice
-      MainMessagingService._logger.info(`onMessage: ${KEY}`)
-
-      if (sender.context !== 'content-script') {
-        const error = new Error(`Sender not allowed: ${sender.context}`)
-        MainMessagingService._logger.error(error)
-
-        return
-      }
-
-      for (const l of data) {
-        const partIndexes = m.get(l)
-
-        if (!partIndexes) {
-          continue
-        }
-
-        for (const index of partIndexes) {
-          if (messageRef.content.parts[index]) {
-            messageRef.content.parts[index] = messageRef.content.parts[index].replaceAll(new RegExp(l, 'gi'), REDACTED_TOKEN)
-          }
-        }
-      }
-
-      await handleResolve()
-      listener()
-    })
-
-    this.#listeners.set(KEY, listener)
-  }
-
-  public listenAndHandleFetchResolve(
-    handleResolve: () => Promise<void>,
-  ) {
-    const KEY = 'fetch.resolve'
-
-    this.#removeListenerIfExists(KEY)
-
-    const listener = this.#bus.onMessage(KEY, async ({ sender }) => {
-      MainMessagingService._logger.info(`onMessage: ${KEY}`)
-
-      if (sender.context !== 'content-script') {
-        const error = new Error(`Sender not allowed: ${sender.context}`)
-        MainMessagingService._logger.error(error)
-
-        return
-      }
-
-      await handleResolve()
-      listener()
-    })
-
-    this.#listeners.set(KEY, listener)
-  }
-
-  public async sendIssuesSet(issues: Issue[]) {
-    const KEY = 'issues.set'
-
-    try {
-      await this.#bus.sendMessage(KEY, issues, 'content-script')
-
-      MainMessagingService._logger.info(`sendMessage: ${KEY}`)
-    }
-    catch (err) {
-      MainMessagingService._logger.error(err)
-    }
-  }
-
-  public cleanup() {
-    MainMessagingService._logger.log('Cleanup')
-
-    this.#listeners.forEach(listener => listener())
-  }
-
-  private static readonly _logger = consola.withTag(MainMessagingService.name)
-  private static _instance: MainMessagingService
 
   public static create() {
     if (MainMessagingService._instance) {
-      MainMessagingService._logger.info('MainMessaginService already initialized')
-
       return MainMessagingService._instance
     }
 
@@ -130,5 +26,82 @@ export class MainMessagingService {
     }
 
     return MainMessagingService._instance
+  }
+
+  public async sendIssuesSet(issues: Issue[]) {
+    const KEY = 'issues.set'
+
+    try {
+      await this.bus.sendMessage(KEY, issues, 'content-script')
+    }
+    catch (err) {
+      this.logger.error(err)
+    }
+  }
+
+  public listenAndHandleFetchResolve(
+    handleResolve: () => Promise<void>,
+  ) {
+    const KEY = 'fetch.resolve'
+
+    this.removeListenerIfExists(KEY)
+
+    const listener = this.bus.onMessage(KEY, async ({ sender }) => {
+      if (sender.context !== 'content-script') {
+        const error = new Error(`Sender not allowed: ${sender.context}`)
+        this.logger.error(error)
+
+        return
+      }
+
+      await handleResolve()
+      listener()
+    })
+
+    this.listeners.set(KEY, listener)
+  }
+
+  /**
+   * Here we mutate the original messages part content to anonymize the email addresses, then we can use the original body to pass to the ChatGPT API
+   */
+  public listenAndHandleFetchAnonymize(
+    handleResolve: () => Promise<void>,
+    emailToPartIndices: Map<string, number[]>,
+    messageRef: ChatGPTUserTextMessage,
+  ) {
+    const KEY = 'fetch.anonymize'
+
+    this.removeListenerIfExists(KEY)
+
+    const listener = this.bus.onMessage(KEY, async ({ sender, data: emails }) => {
+      if (sender.context !== 'content-script') {
+        const error = new Error(`Sender not allowed: ${sender.context}`)
+        this.logger.error(error)
+
+        return
+      }
+
+      for (const email of emails) {
+        const partIndices = emailToPartIndices.get(email)
+
+        if (!partIndices) {
+          continue
+        }
+
+        for (const index of partIndices) {
+          if (messageRef.content.parts[index]) {
+            messageRef.content.parts[index] = messageRef.content.parts[index].replaceAll(
+              new RegExp(email, 'gi'),
+              REDACTED_TOKEN,
+            )
+          }
+        }
+      }
+
+      await handleResolve()
+      listener()
+    })
+
+    this.listeners.set(KEY, listener)
   }
 }

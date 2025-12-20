@@ -7,12 +7,10 @@ export function formatDate(input: Date | number) {
   const date = new Date(input)
   const now = new Date()
 
-  // normalize to midnight
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const startOfDate = new Date(date.getFullYear(), date.getMonth(), date.getDate())
 
-  const diffDays
-    = (startOfDate.getTime() - startOfToday.getTime()) / 86400000
+  const diffDays = (startOfDate.getTime() - startOfToday.getTime()) / 86_400_000
 
   if (diffDays === 0) {
     return `Today at ${date.toLocaleTimeString('en-US', { timeStyle: 'short' })}`

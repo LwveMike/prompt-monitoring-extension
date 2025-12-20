@@ -1,58 +1,30 @@
 import { defineUnlistedScript } from '#imports'
 import { initPegasusTransport } from '@webext-pegasus/transport/window'
-import consola from 'consola'
 import { MainMessagingService } from '@/services/MainMessaginService'
+import { getChatGPTRequestContext } from '@/utils/chatgpt-parser'
 import { EXTENSION_NAMESPACE } from '@/utils/constants'
-import { extractTextMessagesMetadata, mapEmailsOccurencesToPartsIndices, parseBody, shouldReadBody } from '@/utils/transformations'
+import { getLogger } from '@/utils/logger'
 
 export default defineUnlistedScript({
   main: () => {
+    const logger = getLogger('MainWorld')
+
     initPegasusTransport({ namespace: EXTENSION_NAMESPACE })
+    logger.info('Initialized transport layer')
 
     const mainWorldMessager = MainMessagingService.create()
 
-    const logger = consola.withTag('TrappedFetch')
-    logger.level = 5
-
     const proxiedFetch = new Proxy(fetch, {
       async apply(target, thisArg, argumentsList: Parameters<typeof fetch>) {
-        logger.debug('Called fetch')
-
         const request = new Request(...argumentsList)
 
-        if (!shouldReadBody(request)) {
+        const context = await getChatGPTRequestContext(request)
+
+        if (!context) {
           return target.apply(thisArg, [request])
         }
 
-        logger.debug('Criteria met for reading body')
-
-        const body = await parseBody(request.clone())
-
-        if (!body) {
-          logger.debug('Body is invalid or empty')
-
-          return target.apply(thisArg, [request])
-        }
-
-        const userTextMessage = extractTextMessagesMetadata(body)
-
-        const lastUserTextMessage = userTextMessage.at(-1)
-
-        if (!lastUserTextMessage) {
-          logger.debug('Last user text message is not found')
-
-          return target.apply(thisArg, [request])
-        }
-
-        const mappedEmailsToIndices = mapEmailsOccurencesToPartsIndices(lastUserTextMessage.parts)
-
-        const emails = [...mappedEmailsToIndices.keys()]
-
-        if (emails.length === 0) {
-          logger.debug('No active emails')
-
-          return target.apply(thisArg, [request])
-        }
+        const { body, lastUserTextMessage, mappedEmailsToIndices } = context
 
         const {
           promise,
@@ -71,9 +43,8 @@ export default defineUnlistedScript({
           lastUserTextMessage.messageRef,
         )
 
-        const vals = emails.map(value => ({ value }))
-
-        await mainWorldMessager.sendIssuesSet(vals)
+        const emails = [...mappedEmailsToIndices.keys()].map(value => ({ value }))
+        await mainWorldMessager.sendIssuesSet(emails)
 
         return promise
       },
@@ -82,6 +53,7 @@ export default defineUnlistedScript({
     Reflect.set(globalThis, 'fetch', proxiedFetch)
 
     return () => {
+      logger.info('Cleaning up')
       mainWorldMessager.cleanup()
     }
   },

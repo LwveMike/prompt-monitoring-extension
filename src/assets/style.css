@@ -1,5 +1,21 @@
-*,
-*::before,
-*::after {
-  font-family: system-ui, sans-serif;
+.tabs-content[data-state='active'] {
+  animation: fade-in .2s ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs-content[data-state='active'] {
+    animation: none;
+  }
 }
