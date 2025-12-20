@@ -1,10 +1,10 @@
 import { ContentScriptContext, fakeBrowser, injectScript } from '#imports'
 import { initPegasusTransport } from '@webext-pegasus/transport/content-script'
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest'
+import contentEntrypoint from '@/entrypoints/content/index'
 import { injectScriptCrossBrowser } from '@/utils/inject-script'
-import contentEntrypoint from './index'
 
-const MAIN_WORLD_SCRIPT_NAME = '/injected-main-world.js'
+const MAIN_WORLD_SCRIPT_NAME = '/main-world.js'
 
 vi.mock('@webext-pegasus/transport/content-script', () => ({
   initPegasusTransport: vi.fn(),

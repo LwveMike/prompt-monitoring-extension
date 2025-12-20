@@ -22,10 +22,10 @@ export default defineContentScript({
     const uiMessagingService = UiMessagingService.create()
 
     if (import.meta.env.BROWSER === 'firefox') {
-      await injectScriptCrossBrowser(document, '/injected-main-world.js')
+      await injectScriptCrossBrowser(document, '/main-world.js')
     }
     else {
-      await injectScript('/injected-main-world.js')
+      await injectScript('/main-world.js')
     }
 
     await hydrateStore()

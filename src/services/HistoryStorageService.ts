@@ -1,5 +1,5 @@
 import type { HistoricalIssue } from '@/store/features/types'
-import { isObject } from '@/utils/isObject'
+import { isObject } from '@/utils/is-object'
 import { StorageService } from './StorageService'
 
 export const historyStorageService = new StorageService<HistoricalIssue[]>(

@@ -9,7 +9,7 @@ export default defineConfig({
     permissions: ['storage'],
     web_accessible_resources: [
       {
-        resources: ['injected-main-world.js'],
+        resources: ['main-world.js'],
         matches: ['https://chatgpt.com/*'],
       },
     ],

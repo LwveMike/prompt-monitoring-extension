@@ -3,7 +3,7 @@ import { initPegasusTransport } from '@webext-pegasus/transport/window'
 import { MainMessagingService } from '@/services/MainMessaginService'
 import { getChatGPTRequestContext } from '@/utils/chatgpt-parser'
 import { EXTENSION_NAMESPACE } from '@/utils/constants'
-import { createPromiseWithResolvers } from '@/utils/createPromiseWithResolvers'
+import { createPromiseWithResolvers } from '@/utils/create-promise-with-resolvers'
 import { getLogger } from '@/utils/logger'
 
 export default defineUnlistedScript({

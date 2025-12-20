@@ -4,7 +4,7 @@ import {
 } from '#imports'
 import { initPegasusTransport } from '@webext-pegasus/transport/background'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import background from './background'
+import background from '@/entrypoints/background'
 
 vi.mock('@webext-pegasus/transport/background', () => ({
   initPegasusTransport: vi.fn(),

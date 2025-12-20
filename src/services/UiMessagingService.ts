@@ -36,6 +36,8 @@ export class UiMessagingService extends BaseMessagingService {
     this.removeListenerIfExists(KEY)
 
     const listener = this.bus.onMessage(KEY, async ({ data, sender }) => {
+      this.logger.info(`onMessage: ${KEY}`)
+
       if (sender.context !== 'window') {
         const error = new Error(`Sender not allowed: ${sender.context}`)
         this.logger.error(error)
@@ -53,6 +55,8 @@ export class UiMessagingService extends BaseMessagingService {
     const KEY = 'fetch.anonymize'
 
     try {
+      this.logger.info(`sendMessage: ${KEY}`)
+
       await this.bus.sendMessage(KEY, structuredClone(values), 'window')
     }
     catch (err) {
@@ -64,6 +68,8 @@ export class UiMessagingService extends BaseMessagingService {
     const KEY = 'fetch.resolve'
 
     try {
+      this.logger.info(`sendMessage: ${KEY}`)
+
       await this.bus.sendMessage(KEY, undefined, 'window')
     }
     catch (err) {

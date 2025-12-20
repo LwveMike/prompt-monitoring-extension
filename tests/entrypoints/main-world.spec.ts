@@ -1,9 +1,9 @@
 import type { ChatGPTUserTextMessage } from '@/utils/chatgpt-parser'
 import { initPegasusTransport } from '@webext-pegasus/transport/window'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import injectedMainWorld from '@/entrypoints/main-world'
 import { getChatGPTRequestContext } from '@/utils/chatgpt-parser'
 import { EXTENSION_NAMESPACE } from '@/utils/constants'
-import injectedMainWorld from './injected-main-world'
 
 const mainMessagingMocks = vi.hoisted(() => ({
   sendIssuesSet: vi.fn(),

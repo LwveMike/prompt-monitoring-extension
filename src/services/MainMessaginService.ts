@@ -32,6 +32,7 @@ export class MainMessagingService extends BaseMessagingService {
     const KEY = 'issues.set'
 
     try {
+      this.logger.info(`sendMessage: ${KEY}`)
       await this.bus.sendMessage(KEY, issues, 'content-script')
     }
     catch (err) {
@@ -47,6 +48,8 @@ export class MainMessagingService extends BaseMessagingService {
     this.removeListenerIfExists(KEY)
 
     const listener = this.bus.onMessage(KEY, async ({ sender }) => {
+      this.logger.info(`onMessage: ${KEY}`)
+
       if (sender.context !== 'content-script') {
         const error = new Error(`Sender not allowed: ${sender.context}`)
         this.logger.error(error)
@@ -74,6 +77,8 @@ export class MainMessagingService extends BaseMessagingService {
     this.removeListenerIfExists(KEY)
 
     const listener = this.bus.onMessage(KEY, async ({ sender, data: emails }) => {
+      this.logger.info(`onMessage: ${KEY}`)
+
       if (sender.context !== 'content-script') {
         const error = new Error(`Sender not allowed: ${sender.context}`)
         this.logger.error(error)

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { dateFormatter, formatDate } from './format-date'
+import { dateFormatter, formatDate } from '@/utils/format-date'
 
 describe('formatDate', () => {
   afterEach(() => {

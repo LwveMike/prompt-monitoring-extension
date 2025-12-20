@@ -1,4 +1,3 @@
-// TODO: create this also as URL and then match
 export const URL_MATCH = new URL('https://chatgpt.com')
 
 export const CONVERSATION_API_REGEX = /\/?backend-.*\/conversation$/

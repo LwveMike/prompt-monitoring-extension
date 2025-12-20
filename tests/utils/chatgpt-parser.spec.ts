@@ -1,5 +1,5 @@
 import { assert, describe, expect, it } from 'vitest'
-import { getChatGPTRequestContext } from './chatgpt-parser'
+import { getChatGPTRequestContext } from '@/utils/chatgpt-parser'
 
 const CHATGPT_CONVERSATION_URL = 'https://chatgpt.com/backend-api/conversation'
 

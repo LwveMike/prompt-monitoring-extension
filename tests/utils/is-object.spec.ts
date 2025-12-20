@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isObject } from './isObject'
+import { isObject } from '@/utils/is-object'
 
 describe('isObject', () => {
   it('returns true for plain objects', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createPromiseWithResolvers } from './createPromiseWithResolvers'
+import { createPromiseWithResolvers } from '@/utils/create-promise-with-resolvers'
 
 describe('createPromiseWithResolvers', () => {
   it('resolves the promise when resolve is called', async () => {

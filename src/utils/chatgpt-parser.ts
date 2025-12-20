@@ -1,5 +1,5 @@
 import { CONVERSATION_API_REGEX, EMAIL_REGEX, URL_MATCH } from '@/utils/constants'
-import { isObject } from './isObject'
+import { isObject } from './is-object'
 
 export type TextMessagesMetadata = {
   index: number
