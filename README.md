@@ -1,5 +1,7 @@
 # Prompt Monitoring Extension
 
+Repository: https://github.com/LwveMike/prompt-monitoring-extension
+
 ## About:
 
 Prompt Monitoring Extension is a browser extension that monitors the requests sent by the user to ChatGPT for emails and provides 3 ways in which you can handle the issues found:
