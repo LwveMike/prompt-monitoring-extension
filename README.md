@@ -10,7 +10,7 @@ Prompt Monitoring Extension is a browser extension that monitors the requests se
 - **Anonymize:** the email will be replaced with the value *[EMAIL_ADDRESS]*
 - **Dismiss:** will put the email in a dismissed state for 24 hours, which means, that particular email will not be counted as a triggering factor for the Modal to open and won't appear in the *Issues* tab until expiry.
 
-The Modal contains 3 tabs ( 2 from the assignment and 1 that I considered like a good addition ):
+The modal has 3 tabs:
 
 - **Issues:** current found issues ( non-dismissed )
 - **History:** history of issues ( decision made by the user on the past issues )
